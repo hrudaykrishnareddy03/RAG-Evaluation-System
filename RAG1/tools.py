@@ -1,5 +1,5 @@
 from langchain.tools import tool
-from RAG1.indexing import vector_store
+from .indexing import vector_store
 
 
 last_retrieved_context = []

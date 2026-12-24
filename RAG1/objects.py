@@ -6,6 +6,6 @@ class Answer(BaseModel):
         description="The answer to the user's question, based on retrieved PDF context."
     )
 
-    context: str = Field(
+    context: list[str] = Field(
         description="The retrieved context used to generate the answer."
     )

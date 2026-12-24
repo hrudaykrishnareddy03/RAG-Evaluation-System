@@ -19,11 +19,10 @@ def extract_paragraphs(pdf_path: str | Path) -> List[str]:
             text = block[4]
 
             # Replace line breaks inside a paragraph with spaces
-            text = re.sub(r"\r+", " ", text).strip()
-
+            text = re.sub(r"[\r\n]+", " ", text).strip()
             if text:
                 paragraphs.append(text)
 
     return paragraphs
 
-print((extract_paragraphs("../pdfs/Penguins_ACL.pdf")))
+#print((extract_paragraphs("../pdfs/Penguins_ACL.pdf")))

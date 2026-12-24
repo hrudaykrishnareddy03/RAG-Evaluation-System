@@ -1,42 +1,28 @@
-import RAG1.tools as tl
-from .prompt import system_agent_prompt
-from langchain_google_genai import ChatGoogleGenerativeAI
-from .tools import collection_info
 from langchain.agents import create_agent
-from langchain.messages import HumanMessage
+from langchain_ollama import ChatOllama
+
+from . import tools as tl
 from .objects import Answer
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+from .prompt import system_agent_prompt
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env")
+MODEL = "qwen3:4b"  # must match a name shown by `ollama list`
 
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash",
-    temperature=0
-)
+llm = ChatOllama(model=MODEL, temperature=0, reasoning=False)
+
 agent = create_agent(
     model=llm,
-    tools=[collection_info],
+    tools=[tl.collection_info],
     system_prompt=system_agent_prompt,
-    response_format=Answer
 )
 
-def ask(question) -> dict:
-    """ Answer the user's question about the pdf"""
 
-    tl.last_retrieved_context = []
+def ask_question(question: str) -> str:
+    """Answer one question and return JSON with 'answer' and 'context'."""
+    tl.last_retrieved_context.clear()
 
-    result = agent.invoke(
-        {"messages": [HumanMessage(content=question)]}
-    )
+    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
 
-    structured_response = result["structured_response"]
-
-    return {
-        "answer" : structured_response.answer,
-        "context": structured_response.context
-    } 
-
-#print(ask("what is the diet of Penguins"))
+    return Answer(
+        answer=result["messages"][-1].content,
+        context=list(tl.last_retrieved_context),
+    ).model_dump_json()
