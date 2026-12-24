@@ -1,0 +1,122 @@
+{
+  "Where do penguins live?": {
+    "answer_relevancy": 0.7142857142857143,
+    "faithfulness": 1.0,
+    "correctness": 1.0,
+    "context_relevancy": 0.2
+  },
+  "Why can't penguins fly?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.5,
+    "correctness": 1.0
+  },
+  "How do penguins move through the water?": {
+    "answer_relevancy": 1.0,
+    "correctness": 0.9,
+    "context_relevancy": 0.36363636363636365,
+    "faithfulness": 1.0
+  },
+  "What helps penguins swim quickly and efficiently?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.4,
+    "correctness": 1.0
+  },
+  "How do penguins stay warm in cold water?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "correctness": 1.0,
+    "context_relevancy": 0.45454545454545453
+  },
+  "Why do penguins preen their feathers?": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 1.0,
+    "correctness": 0.8,
+    "context_relevancy": 0.1111111111111111
+  },
+  "What is countershading in penguins?": {
+    "answer_relevancy": 1.0,
+    "context_relevancy": 0.3333333333333333,
+    "correctness": 0.8,
+    "faithfulness": 1.0
+  },
+  "How does a penguin's black-and-white coloring help it survive?": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.875,
+    "context_relevancy": 0.4,
+    "correctness": 1.0
+  },
+  "What do penguins eat?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "correctness": 1.0,
+    "context_relevancy": 0.5833333333333334
+  },
+  "Do all penguins eat the same food?": {
+    "context_relevancy": 0.4166666666666667,
+    "correctness": 1.0,
+    "answer_relevancy": 0.45454545454545453,
+    "faithfulness": 1.0
+  },
+  "How do penguins hunt for food?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "correctness": 0.8,
+    "context_relevancy": 0.3076923076923077
+  },
+  "Do all penguins feed close to shore?": {
+    "answer_relevancy": 1.0,
+    "correctness": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.36363636363636365
+  },
+  "Where do many penguins breed?": {
+    "faithfulness": 1.0,
+    "context_relevancy": 0.5,
+    "correctness": 0.3,
+    "answer_relevancy": 1.0
+  },
+  "How do penguin partners recognize one another during courtship?": {
+    "correctness": 1.0,
+    "answer_relevancy": 0.5,
+    "context_relevancy": 0.1,
+    "faithfulness": 1.0
+  },
+  "What materials do penguins use to make nests?": {
+    "answer_relevancy": 0.5714285714285714,
+    "correctness": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.3
+  },
+  "How do emperor penguins incubate their eggs?": {
+    "correctness": 1.0,
+    "answer_relevancy": 0.7,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.2
+  },
+  "How do penguin parents care for their chicks?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.5,
+    "correctness": 0.8
+  },
+  "What animals prey on penguins?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "correctness": 1.0,
+    "context_relevancy": 0.2
+  },
+  "What human activities threaten penguins?": {
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "correctness": 1.0,
+    "context_relevancy": 0.4
+  },
+  "Why are penguins useful indicators of ocean health?": {
+    "correctness": 1.0,
+    "answer_relevancy": 1.0,
+    "faithfulness": 1.0,
+    "context_relevancy": 0.6666666666666666
+  }
+}

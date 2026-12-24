@@ -1,8 +1,12 @@
 import json
 import os
+import sys
+import time
+from pathlib import Path
 
-# Local models are slow, so turn off DeepEval's time limits (set before importing deepeval)
-os.environ["DEEPEVAL_DISABLE_TIMEOUTS"] = "true"
+from dotenv import load_dotenv
+
+load_dotenv(override=True)  # read GOOGLE_API_KEY from .env
 
 from deepeval.metrics import (
     AnswerRelevancyMetric,
@@ -10,18 +14,22 @@ from deepeval.metrics import (
     FaithfulnessMetric,
     GEval,
 )
-from deepeval.models import OllamaModel
+from deepeval.models import GeminiModel
 from deepeval.test_case import LLMTestCase, SingleTurnParams
 
-judge = OllamaModel(model="qwen3:4b", temperature=0)
+MODEL = "gemini-3.5-flash-lite"
+SCORES = Path("eval_scores.json")  # progress is kept here between runs
 
-# async_mode=False sends one request at a time, which suits a 6 GB GPU
-options = {"model": judge, "threshold": 0.7, "async_mode": True}
+if not os.getenv("GOOGLE_API_KEY"):
+    sys.exit("Add GOOGLE_API_KEY=your_key to the .env file first.")
+
+judge = GeminiModel(model=MODEL, api_key=os.environ["GOOGLE_API_KEY"], temperature=0)
+options = {"model": judge, "threshold": 0.7, "async_mode": False}
 
 metrics = {
-    "answer_relevancy": AnswerRelevancyMetric(**options),
-    "faithfulness": FaithfulnessMetric(**options),
-    "context_relevancy": ContextualRelevancyMetric(**options),
+    "answer_relevancy": AnswerRelevancyMetric(include_reason=False, **options),
+    "faithfulness": FaithfulnessMetric(include_reason=False, **options),
+    "context_relevancy": ContextualRelevancyMetric(include_reason=False, **options),
     "correctness": GEval(
         name="Correctness",
         criteria="Determine whether the actual output is factually correct based on the expected output.",
@@ -33,39 +41,65 @@ metrics = {
     ),
 }
 
+
+def is_rate_limit(error):
+    # DeepEval may wrap the real API error after its own retries
+    last = getattr(error, "last_attempt", None)
+    text = repr(error) + (repr(last.exception()) if last else "")
+    return "429" in text or "RESOURCE_EXHAUSTED" in text
+
+
+def save(scores):
+    SCORES.write_text(json.dumps(scores, indent=2), encoding="utf-8")
+
+
+def measure(metric, test_case):
+    for attempt in range(3):
+        try:
+            metric.measure(test_case)
+            return metric.score
+        except Exception as error:
+            if not is_rate_limit(error):
+                raise
+            if attempt < 2:
+                print("  rate limited, waiting 60 seconds...", flush=True)
+                time.sleep(60)
+    sys.exit("\nQuota used up. Progress is saved. Run the same command again later.")
+
+
 with open("results.jsonl", encoding="utf-8") as file:
     results = [json.loads(line) for line in file if line.strip()]
 
-scores = {name: [] for name in metrics}
+scores = json.loads(SCORES.read_text(encoding="utf-8")) if SCORES.exists() else {}
 
-with open("evaluated_results.jsonl", "w", encoding="utf-8") as out:
-    for i, result in enumerate(results):
-        print(f"\nEvaluating result {i + 1}/{len(results)}...", flush=True)
+for i, result in enumerate(results):
+    question = result["question"]
+    done = scores.setdefault(question, {})
+    test_case = LLMTestCase(
+        input=question,
+        actual_output=result["actual_answer"],
+        expected_output=result["expected_answer"],
+        retrieval_context=result["retrieval_context"],
+    )
+    print(f"\nQuestion {i + 1}/{len(results)}", flush=True)
 
-        test_case = LLMTestCase(
-            input=result["question"],
-            actual_output=result["actual_answer"],
-            expected_output=result["expected_answer"],
-            retrieval_context=result["retrieval_context"],
-        )
-
-        row = dict(result)
-        for name, metric in metrics.items():
+    for name, metric in metrics.items():
+        if name not in done:  # finished scores are never requested again
             try:
-                metric.measure(test_case)
-                row[name] = metric.score
-                scores[name].append(metric.score)
-            except Exception as error:  # a small model can return invalid JSON
-                row[name] = None
-                print(f"{name} failed: {error}")
-            print(f"{name}: {row[name]}", flush=True)
+                done[name] = measure(metric, test_case)
+                save(scores)
+            except Exception as error:
+                print(f"  {name} failed, will retry next run: {error}")
+                continue
+        print(f"  {name}: {done[name]}", flush=True)
 
-        out.write(json.dumps(row) + "\n")
-        out.flush()
+# Write the final files from whatever has been scored so far
+with open("evaluated_results.jsonl", "w", encoding="utf-8") as out:
+    for result in results:
+        out.write(json.dumps({**result, **scores.get(result["question"], {})}) + "\n")
 
 print("\nAverages")
-for name, values in scores.items():
+for name in metrics:
+    values = [s[name] for s in scores.values() if name in s]
     if values:
         print(f"{name}: {sum(values) / len(values):.2f} ({len(values)}/{len(results)} scored)")
-    else:
-        print(f"{name}: no scores")
